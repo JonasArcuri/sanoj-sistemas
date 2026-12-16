@@ -160,7 +160,7 @@ if (menuToggle && navLinks) {
 // ============================================================
 if (!prefersReducedMotion && 'IntersectionObserver' in window) {
     const revealEls = document.querySelectorAll(
-        '.service-item, .tech-logo-card, .showcase-card, .why-item, .process-step'
+        '.service-item, .tech-logo-card, .system-feature, .system-card, .why-item, .process-step'
     );
 
     const revealObserver = new IntersectionObserver(entries => {
@@ -262,4 +262,56 @@ if (showcase) {
         lightbox.addEventListener('click', () => lightbox.close());
         lightbox.addEventListener('close', () => showcase.classList.remove('is-paused'));
     }
+}
+
+// ============================================================
+// 7. TERMINAL DO HERO (linhas aparecem em sequência)
+// ============================================================
+const terminal = document.querySelector('[data-terminal]');
+if (terminal) {
+    const lines = Array.from(terminal.querySelectorAll('.t-line'));
+    if (prefersReducedMotion) {
+        lines.forEach(l => l.classList.add('is-shown'));
+    } else {
+        terminal.classList.add('is-typing');
+        lines.forEach((line, i) => {
+            setTimeout(() => line.classList.add('is-shown'), 500 + i * 650);
+        });
+    }
+}
+
+// ============================================================
+// 8. BARRA DE PROGRESSO DE ROLAGEM
+// ============================================================
+const progressBar = document.getElementById('scroll-progress');
+if (progressBar) {
+    const updateProgress = () => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
+        progressBar.style.transform = 'scaleX(' + ratio + ')';
+    };
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress);
+    updateProgress();
+}
+
+// ============================================================
+// 9. MENU: DESTACA A SEÇÃO ATUAL
+// ============================================================
+if ('IntersectionObserver' in window) {
+    const menuLinks = Array.from(document.querySelectorAll('.nav-links a'));
+    const heroSection = document.querySelector('.hero');
+    if (heroSection) heroSection.dataset.spy = 'inicio';
+    const sections = [heroSection, ...['servicos', 'portfolio', 'sobre', 'processo']
+        .map(id => document.getElementById(id))].filter(Boolean);
+
+    const spy = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            const id = entry.target.dataset.spy || entry.target.id;
+            menuLinks.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#' + id));
+        });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+
+    sections.forEach(sec => spy.observe(sec));
 }
